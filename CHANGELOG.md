@@ -3,6 +3,10 @@
 All notable changes to the app. Newest first. Version numbers: the middle number goes up for new features, the last for fixes.
 The Stream Deck plugin has its own version and changelog (see `CHANGELOG-streamdeck.md`).
 
+## 2.2.2 - 2026-12-01
+### Fixed
+- The scorebug no longer changes size during a game. Both teams now share the same name-box width (the wider of the two names), the possession marker has a reserved slot that only fades in and out, the clock box has a fixed width, and three-digit scores shrink to fit. The bar only changes size when a team name is changed.
+
 ## 2.2.1 - 2026-11-18
 ### Added
 - **Info row size** slider (Style tab, per sport): makes the timeouts, fouls, bonus, sets and card row under the scorebug larger (up to 150%) or smaller. Default is unchanged.

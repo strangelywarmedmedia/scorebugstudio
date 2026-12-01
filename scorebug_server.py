@@ -39,7 +39,7 @@ try:
 except ImportError:
     sys.exit("Missing dependency. Install with: pip install websockets pyserial")
 
-VERSION = "2.2.1"
+VERSION = "2.2.2"
 
 # --------------------------------------------------------------------------
 # Defaults

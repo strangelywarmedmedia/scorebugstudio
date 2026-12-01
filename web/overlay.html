@@ -44,15 +44,18 @@
       text-transform:uppercase;letter-spacing:.6px;text-shadow:0 1px 2px rgba(0,0,0,.28)}
   .rec{display:none;font-weight:500;font-size:21px;line-height:1;letter-spacing:1.6px;opacity:.82;margin-top:2px;white-space:nowrap}
 
-  .poss{flex:none;width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
-        position:relative;z-index:1;transition:width .35s cubic-bezier(.3,1.3,.5,1)}
-  .poss.on{width:40px}
-  .poss svg{width:30px;height:30px;fill:var(--accent);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+  /* the possession slot is always reserved (never resizes the bar); only the icon fades in and out */
+  .poss{flex:none;width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+  .sport-football .poss,.sport-basketball .poss,.sport-volleyball .poss{width:40px}
+  .poss svg{width:30px;height:30px;fill:var(--accent);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));
+            opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.3,.5,1)}
+  .poss.on svg{opacity:1;transform:scale(1)}
 
   .score{flex:none;width:106px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
          background:var(--c2);color:var(--t2);font-weight:800;font-size:68px;line-height:1;overflow:hidden;
          font-variant-numeric:tabular-nums;transition:background-color .5s}
   .score .val{display:inline-block;transform-origin:center}
+  .score.d3{font-size:52px}
   .score::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;opacity:0;pointer-events:none}
   .score.flash::before{animation:scoreflash 1.1s ease-out}
   @keyframes scoreflash{0%{opacity:.9}100%{opacity:0}}
@@ -76,16 +79,18 @@
   .sport-volleyball .foot{justify-content:flex-start;gap:20px}
 
   /* ---------- centre block ---------- */
-  .center{flex:none;min-width:176px;padding:0 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  .center{flex:none;width:212px;padding:0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
           background:var(--panel);position:relative;z-index:2;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset}
   .center::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--accent)}
   .per{font-weight:700;font-size:25px;line-height:1;letter-spacing:3.5px;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
-  .clk{font-weight:700;font-size:56px;line-height:.94;font-variant-numeric:tabular-nums;letter-spacing:.5px;min-width:3.4ch;text-align:center}
+  .clk{font-weight:700;font-size:56px;line-height:.94;font-variant-numeric:tabular-nums;letter-spacing:.5px;width:100%;text-align:center;white-space:nowrap}
   .sport-volleyball .clk{font-size:60px}
+  .sport-volleyball .center{width:190px}
+  .sport-soccer .center{width:250px}
   .clkrow{display:flex;align-items:baseline;justify-content:center;gap:10px}
   .add{display:none;font-weight:800;font-size:34px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
   .add.on{display:block}
-  .center.noclk{min-width:132px}
+  .center.noclk{width:150px}
   .center.noclk .clkrow{display:none}
   .center.noclk .per{margin-bottom:0;font-size:30px}
   /* soccer cards under each team (only shown once a card has been shown) */
@@ -96,7 +101,7 @@
   .sport-soccer .team.right .foot{justify-content:flex-start}
   .lamp.pg{background:#3ddc84;box-shadow:0 0 8px rgba(61,220,132,.6)}
   .lamp.pm{background:#ff4d4f;box-shadow:0 0 8px rgba(255,77,79,.6)}
-  .sport-baseball .center{flex-direction:row;gap:20px;min-width:210px}
+  .sport-baseball .center{flex-direction:row;gap:20px;width:230px}
   .inn{display:flex;align-items:center;gap:8px}
   .inn .tri{width:24px;height:24px;fill:var(--accent);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
   .inn .tri.bot{transform:rotate(180deg)}
@@ -258,7 +263,14 @@ function fitName(el, text, side) {
   var w = nm.scrollWidth, eff = Math.min(w, MAX);
   nm.style.transformOrigin = side === 'right' ? 'right center' : 'left center';
   nm.style.transform = w > MAX ? 'scaleX(' + (MAX / w) + ')' : 'none';
-  tn.style.width = (Math.max(eff, MIN) + 40) + 'px';
+  el._eff = Math.max(eff, MIN);
+}
+/* both teams get the same name-box width (the wider of the two names), so the bar is always symmetrical
+   and only changes size when a team name changes, never during play */
+function equalizeNames() {
+  var w = Math.max(tL._eff || 0, tR._eff || 0) + 40;
+  tL.querySelector('.tname').style.width = w + 'px';
+  tR.querySelector('.tname').style.width = w + 'px';
 }
 
 function renderTeam(el, t, side, st, s) {
@@ -279,6 +291,7 @@ function renderTeam(el, t, side, st, s) {
   rec.textContent = t.record || ''; rec.style.display = t.record ? 'block' : 'none';
 
   var score = el.querySelector('.score');
+  score.classList.toggle('d3', String(t.score).length >= 3);
   setRoll(score.querySelector('.val'), t.score);
   var pv = prevScore[side];
   if (pv !== undefined && t.score > pv && !inner.classList.contains('off')) {
@@ -406,6 +419,7 @@ function render() {
   var L = st.homeFirst ? 'home' : 'away', R = st.homeFirst ? 'away' : 'home';
   renderTeam(tL, S.teams[L], L, st, S);
   renderTeam(tR, S.teams[R], R, st, S);
+  equalizeNames();
   renderCenter();
   renderStrip();
   renderBanner();
